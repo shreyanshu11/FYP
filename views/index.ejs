@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Private Search Engine</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background: #181818;
+            color: #e8eaed;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            text-align: center;
+            padding-top: 120px;
+            transition: 0.3s;
+        }
+        .light-mode { background: #f8f9fa; color: #212529; }
+
+        .logo {
+            font-size: 3rem;
+            color: #8ab4f8;
+            margin-bottom: 40px;
+        }
+
+        .search-wrapper {
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            background: #232323;
+            border-radius: 50px;
+            padding: 10px 16px;
+            border: 1px solid #333;
+            transition: 0.2s;
+        }
+        .search-wrapper:focus-within {
+            border-color: #8ab4f8;
+            box-shadow: 0 0 10px rgba(138,180,248,0.5);
+        }
+
+        input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-size: 1.2rem;
+            outline: none;
+        }
+
+        .btn-voice {
+            border: none;
+            background: none;
+            font-size: 1.4rem;
+            color: #8ab4f8;
+            margin-right: 6px;
+            cursor: pointer;
+        }
+
+        .btn-search {
+            background: #8ab4f8;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: #181818;
+            font-weight: 500;
+        }
+
+        .upload-btn, .toggle-btn {
+            position: fixed;
+            top: 20px;
+            padding: 8px 18px;
+            border-radius: 20px;
+            background: #8ab4f8;
+            text-decoration: none;
+            color: #181818;
+        }
+        .upload-btn { right: 22px; }
+        .toggle-btn { left: 22px; }
+
+        .result-container {
+            margin-top: 60px;
+            max-width: 90%; 
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+        }
+        .result-container h3 {
+             max-width: 750px;
+             margin: 0 auto 20px auto;
+        }
+        
+        .result-card {
+            background: #232323;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #333;
+            max-width: 750px;
+            margin: 0 auto 12px auto;
+        }
+        .light-mode .result-card { background: #fff; color: #212529; }
+
+        .horizontal-results {
+            display: flex; 
+            flex-wrap: nowrap; 
+            overflow-x: auto; 
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .horizontal-card {
+            flex: 0 0 200px; 
+            margin: 0 10px;
+            padding: 15px;
+            border-radius: 12px;
+            background: #333; 
+            border: 2px solid #8ab4f8; 
+            min-height: 180px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .light-mode .horizontal-card { 
+            background: #e8e8e8; 
+            border: 2px solid #1a73e8;
+            color: #212529;
+        }
+        
+        .doc-overview {
+            font-size: 0.85rem;
+            color: #a0a0a0;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            text-align: left;
+            max-height: 70px; 
+            overflow: hidden;
+        }
+        .light-mode .doc-overview {
+            color: #555;
+        }
+
+        .horizontal-card a, .result-card a {
+            margin-top: 10px;
+            color: #8ab4f8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .light-mode .horizontal-card a, .light-mode .result-card a {
+            color: #1a73e8;
+        }
+        
+        .vertical-results {
+             max-width: 750px;
+             margin: 0 auto;
+        }
+
+        .back-to-top {
+            text-align: center;
+            margin-top: 30px; 
+            padding-bottom: 50px; 
+        }
+        .btn-back {
+            background: #3c4043; 
+            border: 1px solid #5f6368;
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: #e8eaed;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .btn-back:hover {
+            background: #5f6368;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    
+    <%
+    function getSnippet(text, maxLength = 180) {
+        if (!text) return 'No text content available.';
+        text = text.replace(/[\n\r\t]+/g, ' ').trim();
+        if (text.length <= maxLength) {
+            return text;
+        }
+        return text.substring(0, maxLength) + '...';
+    }
+    %>
+    <a id="toggle-dark" class="toggle-btn" href="#">🌙 Dark Mode</a>
+    <a href="/qa" target="_blank" class="upload-btn" style="right:120px;">Ask Question</a>
+    <a href="/upload" class="upload-btn">Upload</a>
+
+    <div class="logo">🔍 Private Document Search</div>
+
+    <form method="GET" action="/search" id="searchForm">
+        <div class="search-wrapper">
+            <input type="text" name="word" id="searchInput" placeholder="Search documents..." value="<%= searchQuery || '' %>">
+            <button type="button" id="voiceBtn" class="btn-voice"><i class="fa-solid fa-microphone"></i></button>
+            <button type="submit" class="btn-search">Search</button>
+        </div>
+    </form>
+
+    <% if (suggestion && suggestion.toLowerCase() !== searchQuery.toLowerCase()) { %>
+        <div style="margin-top: 15px; font-size: 1.1rem; color: #e8eaed;">
+            <span style="color: #f28b82;">Did you mean:</span> 
+            <a href="/search?word=<%= encodeURIComponent(suggestion) %>" 
+               style="color: #8ab4f8; text-decoration: none; font-style: italic; font-weight: bold;">
+                <%= suggestion %>
+            </a> ?
+        </div>
+    <% } %>
+
+    <% if (results && results.length > 0) { %>
+        <div class="result-container">
+            <h3>Search Results</h3>
+            
+            <% 
+                const topFiveResults = results.slice(0, 5);
+                const remainingResults = results.slice(5);
+            %>
+            
+            <% if (topFiveResults.length > 0) { %>
+                <div class="horizontal-results">
+                    <% topFiveResults.forEach(doc => { %>
+                        <div class="horizontal-card">
+                            <div>
+                                <strong><%= doc.title %></strong><br>
+                                <small><%= doc.tags.join(", ") %></small>
+                                <p class="doc-overview"><%= getSnippet(doc.ocr_text, 100) %></p>
+                            </div>
+                            <a href="/view-pdf/<%= doc.file_path.replace(/\\/g, '/') %>?q=<%= encodeURIComponent(searchQuery || '') %>">View Document</a>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+
+            <% if (remainingResults.length > 0) { %>
+                <div class="vertical-results">
+                    <h4>More Results</h4>
+                    <% remainingResults.forEach(doc => { %>
+                        <div class="result-card">
+                            <strong><%= doc.title %></strong><br>
+                            <small><%= doc.tags.join(", ") %></small>
+                            <p class="doc-overview" style="max-height: none;"><%= getSnippet(doc.ocr_text, 180) %></p>
+                            <a href="/view-pdf/<%= doc.file_path.replace(/\\/g, '/') %>?q=<%= encodeURIComponent(searchQuery || '') %>">View Document</a>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+
+        <div class="back-to-top">
+            <a href="/" class="btn-back">⬅️ Back to Search</a>
+        </div>
+        
+    <% } else if (searched) { %>
+        <div class="result-container"><p>No matching documents found.</p></div>
+    <% } %>
+
+<script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.js"></script>
+<script>
+    const toggle = document.getElementById('toggle-dark');
+    const body = document.body;
+    if(localStorage.getItem("theme") === "light") { body.classList.add("light-mode"); }
+    toggle.onclick = () => {
+        body.classList.toggle("light-mode");
+        localStorage.setItem("theme", body.classList.contains("light-mode") ? "light" : "dark");
+    };
+
+    const voiceBtn = document.getElementById("voiceBtn");
+    voiceBtn.onclick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const recorder = RecordRTC(stream, { type: 'audio', mimeType: 'audio/webm' });
+            recorder.startRecording();
+            voiceBtn.innerText = "🎙️ Listening...";
+            setTimeout(() => {
+                recorder.stopRecording(async () => {
+                    voiceBtn.innerText = "🎤";
+                    const blob = recorder.getBlob();
+                    const formData = new FormData();
+                    formData.append("audio", blob, "audio.webm");
+                    const response = await fetch("/voice-search", { method: "POST", body: formData });
+                    const redirectURL = await response.text();
+                    window.location.href = redirectURL;
+                });
+            }, 6000);
+        } catch (err) { alert("Mic error"); }
+    };
+</script>
+</body>
+</html>

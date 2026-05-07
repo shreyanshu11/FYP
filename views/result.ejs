@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Results</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body { background: #f8f9fa; text-align: center; padding: 50px; }
+    .results { margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Search Results</h1>
+
+  <a href="/" class="btn btn-secondary mt-3">⬅ Back to Home</a>
+
+  <div class="results container">
+    <% if (documents.length > 0) { %>
+      <table class="table table-bordered table-striped mt-4">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Tags</th>
+            <th>File</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% documents.forEach(doc => { %>
+            <tr>
+              <td><%= doc.title %></td>
+              <td><%= doc.tags.join(", ") %></td>
+              <td><a href="/<%= doc.file_path %>" target="_blank">View</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p class="mt-4">❌ No documents found matching your search.</p>
+    <% } %>
+  </div>
+</body>
+</html>
+

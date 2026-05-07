@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Document</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body {
+      background: #181818;
+      color: #e8eaed;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .upload-form {
+      max-width: 600px;
+      width: 100%;
+      background: #232323;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(60,64,67,.10);
+      color: #e8eaed;
+      margin: 40px 0;
+      position: relative;
+    }
+    .form-label {
+      color: #8ab4f8;
+      font-weight: 500;
+    }
+    .form-control {
+      background: #181818;
+      color: #e8eaed;
+      border: 1px solid #333;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    .form-control:focus {
+      border-color: #8ab4f8;
+      box-shadow: 0 0 0 0.2rem rgba(138,180,248,.25);
+      background: #232323;
+      color: #e8eaed;
+    }
+    .btn-primary {
+      background: #8ab4f8;
+      color: #181818;
+      border-radius: 20px;
+      border: none;
+      font-size: 1.1rem;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: #4285f4;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #363936;
+      color: #e8eaed;
+      border-radius: 20px;
+      border: none;
+      font-size: 1.1rem;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover {
+      background: #8ab4f8;
+      color: #181818;
+    }
+    h2 {
+      color: #8ab4f8;
+      font-weight: 500;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .loader {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+      color: #8ab4f8;
+    }
+    @media (max-width: 768px) {
+      .upload-form { padding: 16px; border-radius: 10px; }
+      h2 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="upload-form">
+    <h2>Upload Document</h2>
+    <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label for="title" class="form-label">Document Title</label>
+        <input type="text" name="title" id="title" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="tags" class="form-label">Tags (comma separated)</label>
+        <input type="text" name="tags" id="tags" class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="file" class="form-label">Choose File</label>
+        <input type="file" name="file" id="file" class="form-control" required>
+      </div>
+
+      <button class="btn btn-primary w-100" type="submit">Upload</button>
+      <div class="loader" id="loader">Processing document, please wait...</div>
+    </form>
+    <a href="/" class="btn btn-secondary w-100 mt-3">⬅ Back to Home</a>
+  </div>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", function() {
+      document.getElementById("loader").style.display = "block";
+    });
+  </script>
+</body>
+</html>

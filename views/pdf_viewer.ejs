@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>View PDF</title>
+</head>
+<body style="margin:0; padding:0;">
+
+<iframe id="pdfFrame" 
+  src="/web/viewer.html?file=<%= pdfPath %>"
+  style="width:100vw; height:100vh; border:none;">
+</iframe>
+
+<script>
+  const searchText = "<%= searchQuery %>".trim();
+  if (searchText.length > 0) {
+    setTimeout(() => {
+      const frame = document.getElementById("pdfFrame").contentWindow;
+      frame.PDFViewerApplication.findController.executeCommand("find", {
+        query: searchText,
+        highlightAll: true
+      });
+    }, 1500); // wait for loading
+  }
+</script>
+
+</body>
+</html>

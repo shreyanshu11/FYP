@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Document Question Answering</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #181818;
+            color: #e8eaed;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #8ab4f8;
+            margin-bottom: 30px;
+        }
+
+        .qa-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            background: #232323;
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: 1px solid #333;
+            transition: 0.3s;
+        }
+
+        .qa-wrapper:focus-within {
+            border-color: #8ab4f8;
+            box-shadow: 0 0 8px rgba(138, 180, 248, 0.4);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .btn-voice {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #8ab4f8;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-voice:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-submit {
+            background: #8ab4f8;
+            color: #181818;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .answer-box {
+            margin-top: 50px;
+            background: #232323;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            background: #3c4043;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #5f6368;
+        }
+
+        .source-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #8ab4f8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+<a href="/" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Search</a>
+
+<div class="container">
+    <h1>Ask Documents</h1>
+
+    <form action="/ask" method="GET" id="qaForm">
+        <div class="qa-wrapper">
+            <input type="text" id="qaInput" name="question" 
+                   placeholder="Type or use voice to ask a question..."
+                   value="<%= typeof question !== 'undefined' ? question : '' %>">
+
+            <button type="button" id="voiceBtn" class="btn-voice">
+                <i class="fa-solid fa-microphone" id="micIcon"></i>
+            </button>
+
+            <button type="submit" class="btn-submit">Ask</button>
+        </div>
+    </form>
+
+    <% if(typeof answer !== "undefined" && answer){ %>
+        <div class="answer-box">
+            <h3 style="color: #8ab4f8; margin-top: 0;">Answer</h3>
+            <p><%= answer %></p>
+
+            <% if(typeof doc !== 'undefined' && doc){ %>
+                <hr style="border-color: #333; margin: 20px 0;">
+                <p><strong>Source Document:</strong></p>
+                <a class="source-link" href="/view-pdf/<%= doc.file_path.replace(/\\/g,'/') %>" target="_blank">
+                    <i class="fa-solid fa-file-pdf"></i> View Original Document
+                </a>
+            <% } %>
+        </div>
+    <% } %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.js"></script>
+
+<script>
+    const voiceBtn = document.getElementById("voiceBtn");
+    const micIcon = document.getElementById("micIcon");
+    const qaInput = document.getElementById("qaInput");
+
+    voiceBtn.onclick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const recorder = RecordRTC(stream, {
+                type: 'audio',
+                mimeType: 'audio/webm'
+            });
+
+            recorder.startRecording();
+            
+            // Visual feedback while listening
+            micIcon.classList.replace("fa-microphone", "fa-circle-dot");
+            micIcon.style.color = "#f28b82"; // Reddish color for recording
+            voiceBtn.style.pointerEvents = "none"; // Prevent double clicks
+
+            setTimeout(() => {
+                recorder.stopRecording(async () => {
+                    // Reset UI
+                    micIcon.classList.replace("fa-circle-dot", "fa-microphone");
+                    micIcon.style.color = "#8ab4f8";
+                    voiceBtn.style.pointerEvents = "auto";
+
+                    const blob = recorder.getBlob();
+                    const formData = new FormData();
+                    formData.append("audio", blob, "audio.webm");
+
+                    // Send to Whisper backend
+                    const response = await fetch("/voice-search?mode=qa", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    if (response.ok) {
+                        const transcription = await response.text();
+                        
+                        // Fill the input but DON'T submit
+                        qaInput.value = transcription;
+                        
+                        // Optional: Focus the input so the user can edit immediately
+                        qaInput.focus();
+                    } else {
+                        alert("Could not process voice. Please try again.");
+                    }
+                });
+            }, 6000); // 6 second recording window
+
+        } catch (err) {
+            console.error(err);
+            alert("Microphone error. Please check your browser permissions.");
+        }
+    };
+</script>
+
+</body>
+</html>

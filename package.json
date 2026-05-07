@@ -1,0 +1,32 @@
+{
+  "name": "fyp",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "axios": "^1.13.6",
+    "body-parser": "^2.2.0",
+    "chromadb": "^3.4.0",
+    "cosine-similarity": "^1.0.1",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "form-data": "^4.0.4",
+    "fuse.js": "^7.1.0",
+    "mongoose": "^8.18.0",
+    "multer": "^2.1.1",
+    "natural": "^8.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^1.1.1",
+    "pdf-poppler": "^0.2.1",
+    "pdf2pic": "^3.2.0",
+    "sharp": "^0.34.5",
+    "string-similarity": "^4.0.4",
+    "tesseract.js": "^6.0.1"
+  }
+}
